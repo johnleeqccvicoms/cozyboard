@@ -270,9 +270,23 @@ document.addEventListener('DOMContentLoaded', () => {
             
             filteredTasks.forEach(task => {
                 const li = document.createElement('li');
-                li.className = `todo-item ${task.completed ? 'completed' : ''}`;
+                // 如果未完成、有限时，且时间已经归零，添加 timer-expired 类
+                const isExpired = !task.completed && task.duration > 0 && (task.timeLeft === 0 || task.timerExpired);
+                li.className = `todo-item ${task.completed ? 'completed' : ''} ${isExpired ? 'timer-expired' : ''}`;
                 li.dataset.id = task.id;
                 
+                // 渲染倒计时标签 HTML
+                let timerTagHtml = '';
+                if (task.duration > 0) {
+                    if (task.completed) {
+                        timerTagHtml = `<span class="task-timer-countdown finished">⏱️ 已完成</span>`;
+                    } else if (task.timeLeft > 0) {
+                        timerTagHtml = `<span class="task-timer-countdown">⏱️ ${formatTime(task.timeLeft)}</span>`;
+                    } else {
+                        timerTagHtml = `<span class="task-timer-countdown expired">⏰ 时间到啦！</span>`;
+                    }
+                }
+
                 li.innerHTML = `
                     <div class="todo-item-left">
                         <label class="todo-checkbox-wrapper">
@@ -284,6 +298,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             <div class="todo-badges">
                                 <span class="badge category">🌸 ${task.category}</span>
                                 <span class="badge priority-${task.priority}">${getPriorityEmoji(task.priority)} ${task.priority}</span>
+                                ${timerTagHtml}
                             </div>
                         </div>
                     </div>
@@ -319,12 +334,18 @@ document.addEventListener('DOMContentLoaded', () => {
         const title = taskInput.value.trim();
         if (!title) return;
         
+        const timerLimitSelect = document.getElementById('task-timer-limit');
+        const durationSeconds = timerLimitSelect ? parseInt(timerLimitSelect.value, 10) : 0;
+        
         const newTask = {
             id: Date.now().toString(),
             title: title,
             category: taskCategory.value,
             priority: taskPriority.value,
-            completed: false
+            completed: false,
+            duration: durationSeconds,
+            timeLeft: durationSeconds,
+            timerExpired: false
         };
         
         tasks.push(newTask);
@@ -332,11 +353,17 @@ document.addEventListener('DOMContentLoaded', () => {
         renderTasks();
         
         taskInput.value = '';
+        if (timerLimitSelect) timerLimitSelect.value = "0"; // 重置为不限时
         
         // 浮动按钮轻微按压弹性特效
         const btnAdd = document.querySelector('.btn-add-task');
         btnAdd.style.transform = "scale(0.95)";
         setTimeout(() => { btnAdd.style.transform = ""; }, 150);
+        
+        // 如果设定了倒计时，小小的下一场樱花碎屑作为开启倒计时的欢迎！
+        if (durationSeconds > 0) {
+            startFlowerConfetti(15);
+        }
     });
 
     // 勾选/取消勾选任务
@@ -351,10 +378,25 @@ document.addEventListener('DOMContentLoaded', () => {
             if (li) {
                 if (isCompleted) {
                     li.classList.add('completed');
-                    // 🌟 核心惊喜：当勾选完成任务时，下一场唯美的樱花瓣雨！
-                    startFlowerConfetti(65);
                     
-                    // 震动特效（如果支持）
+                    // 🌟 惊喜升级：如果是在限时内【提前完成】，触发更盛大的庆祝反馈！
+                    if (task.duration > 0 && task.timeLeft > 0 && !task.timerExpired) {
+                        playCozyChime();         // 1. 合成清亮风铃
+                        startFlowerConfetti(85);  // 2. 超多花瓣雨！
+                        
+                        // 3. 幼苗弹出气泡激赏
+                        const prevMsg = motivationText.textContent;
+                        motivationText.textContent = `✨ 太赞了！你提前完成了限时任务【${task.title}】！简直是效率魔法师！🌸🏆`;
+                        setTimeout(() => {
+                            motivationText.textContent = prevMsg;
+                        }, 8000);
+                    } else {
+                        // 普通任务或超时任务完成
+                        playCozyChime();
+                        startFlowerConfetti(45);
+                    }
+                    
+                    // 震动反馈
                     if (navigator.vibrate) navigator.vibrate(10);
                 } else {
                     li.classList.remove('completed');
@@ -362,6 +404,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             
             calculateProgress();
+            renderTasks(); // 刷新以便更新计时器标签样式为“已完成”
         }
     };
 
@@ -898,6 +941,142 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 初始化时钟
     updateTimerDisplay();
+
+
+    // ==========================================================================
+    // 🎵 6.6.2. 倒计时到期温柔警报音效 (Synthesized Warm Alert Sound)
+    // ==========================================================================
+    const playCozyAlert = () => {
+        try {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContext) return;
+            const audioCtx = new AudioContext();
+            
+            // 第一声：温暖柔和的低音 (F4)
+            const osc1 = audioCtx.createOscillator();
+            const gain1 = audioCtx.createGain();
+            osc1.type = 'triangle'; // 软三角波，声音更温柔
+            osc1.frequency.setValueAtTime(349.23, audioCtx.currentTime); // F4
+            gain1.gain.setValueAtTime(0.08, audioCtx.currentTime);
+            gain1.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.8);
+            osc1.connect(gain1);
+            gain1.connect(audioCtx.destination);
+            osc1.start();
+            osc1.stop(audioCtx.currentTime + 0.8);
+
+            // 第二声：向上滑的温馨音 (A4)
+            setTimeout(() => {
+                const osc2 = audioCtx.createOscillator();
+                const gain2 = audioCtx.createGain();
+                osc2.type = 'triangle';
+                osc2.frequency.setValueAtTime(440.00, audioCtx.currentTime); // A4
+                gain2.gain.setValueAtTime(0.06, audioCtx.currentTime);
+                gain2.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 1.0);
+                osc2.connect(gain2);
+                gain2.connect(audioCtx.destination);
+                osc2.start();
+                osc2.stop(audioCtx.currentTime + 1.0);
+            }, 180);
+        } catch (e) {
+            console.log("Audio API blocked or not supported.");
+        }
+    };
+
+
+    // ==========================================================================
+    // 💖 6.6.3. Cozy 倒计时到期鼓励弹窗逻辑 (Cozy Encouragement Modal Overlay)
+    // ==========================================================================
+    const encouragementModal = document.getElementById('encouragement-modal');
+    const btnCloseEncouragement = document.getElementById('btn-close-encouragement');
+    const btnEncouragementOk = document.getElementById('btn-encouragement-ok');
+    const encouragementTitle = document.getElementById('encouragement-title');
+
+    const showEncouragementModal = (taskTitle) => {
+        if (encouragementTitle) {
+            encouragementTitle.textContent = `“【${taskTitle}】时间到啦，没关系的！”`;
+        }
+        if (encouragementModal) {
+            encouragementModal.classList.add('active');
+        }
+        // 飘下几片安慰的花瓣增加氛围
+        startFlowerConfetti(25);
+    };
+
+    const closeEncouragement = () => {
+        if (encouragementModal) {
+            encouragementModal.classList.remove('active');
+        }
+    };
+    
+    if (btnCloseEncouragement) btnCloseEncouragement.addEventListener('click', closeEncouragement);
+    if (btnEncouragementOk) btnEncouragementOk.addEventListener('click', closeEncouragement);
+    
+    // 点击弹窗卡片外部遮罩层关闭
+    if (encouragementModal) {
+        encouragementModal.addEventListener('click', (e) => {
+            if (e.target === encouragementModal) {
+                closeEncouragement();
+            }
+        });
+    }
+
+
+    // ==========================================================================
+    // ⏱️ 6.6.4. 任务内置倒计时后台定时器 (Task Inner Countdown Ticking loop)
+    // ==========================================================================
+    setInterval(() => {
+        let tasksChanged = false;
+        tasks.forEach(task => {
+            // 只为“未完成”且“限时”且“timeLeft > 0”的任务递减时间
+            if (!task.completed && task.duration > 0 && task.timeLeft > 0) {
+                task.timeLeft--;
+                tasksChanged = true;
+                
+                if (task.timeLeft === 0) {
+                    task.timerExpired = true;
+                    
+                    // 🔔 触发超时温馨鼓励反馈：
+                    playCozyAlert();                // 1. 温柔的滑音提醒声
+                    showEncouragementModal(task.title); // 2. 弹出可爱鼓励窗口
+                    
+                    // 3. 幼苗气泡也安慰一下
+                    motivationText.textContent = `⏰ 不要灰心哦！限时任务【${task.title}】到期啦，休息一下我们继续努力，你一定能做到的！💪`;
+                }
+            }
+        });
+        
+        if (tasksChanged) {
+            saveTasksToStorage();
+            updateListTimersOnly();
+        }
+    }, 1000);
+
+    // 局部刷新 DOM 里的计时标签（秒级响应，防止卡顿抖动）
+    const updateListTimersOnly = () => {
+        tasks.forEach(task => {
+            if (task.duration > 0) {
+                const timerSpan = document.querySelector(`.todo-item[data-id="${task.id}"] .task-timer-countdown`);
+                if (timerSpan) {
+                    if (task.completed) {
+                        timerSpan.textContent = `⏱️ 已完成`;
+                        timerSpan.className = "task-timer-countdown finished";
+                    } else if (task.timeLeft > 0) {
+                        timerSpan.textContent = `⏱️ ${formatTime(task.timeLeft)}`;
+                        timerSpan.className = "task-timer-countdown";
+                    } else {
+                        timerSpan.textContent = `⏰ 时间到啦！`;
+                        timerSpan.className = "task-timer-countdown expired";
+                        
+                        // 给整条待办卡片加一个过期红底标记
+                        const todoItem = document.querySelector(`.todo-item[data-id="${task.id}"]`);
+                        if (todoItem && !todoItem.classList.contains('timer-expired')) {
+                            todoItem.classList.add('timer-expired');
+                        }
+                    }
+                }
+            }
+        });
+    };
 
 
     // ==========================================================================

@@ -1533,3 +1533,73 @@ body {
     border-top: 1.5px dashed var(--border-cozy);
     padding-top: 12px;
 }
+
+/* ==========================================================================
+   ⏱️ 任务内置倒计时标签与鼓励弹窗样式 (Task Countdown Badge & Modal)
+   ========================================================================== */
+
+/* 待办内置倒计时标签 */
+.task-timer-countdown {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 20px;
+    background: #EAF4F2;
+    color: #4C8E7E;
+    border: 1px solid #73BCA9;
+    font-family: "Fredoka", sans-serif;
+    margin-top: 2px;
+    transition: var(--transition-cozy);
+}
+
+/* 超时闪烁状态 */
+.task-timer-countdown.expired {
+    background: #FFF0F2;
+    color: #FF6B6B;
+    border-color: #FF8A8A;
+    animation: expiredPulse 1.5s infinite ease-in-out;
+}
+
+@keyframes expiredPulse {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 107, 107, 0.2); }
+    50% { transform: scale(1.05); box-shadow: 0 0 8px 2px rgba(255, 107, 107, 0.15); }
+}
+
+/* 待办项超时变红底 */
+.todo-item.timer-expired {
+    background: #FFFBFB;
+    border-color: #FFAEAE;
+}
+
+/* 鼓励弹窗卡片微调 */
+.encouragement-card {
+    border-color: var(--text-main);
+    box-shadow: 0 20px 50px rgba(78, 54, 41, 0.15), 6px 6px 0 var(--text-main);
+}
+
+.encouragement-body {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 20px 0;
+}
+
+.encouragement-avatar {
+    flex-shrink: 0;
+    width: 80px;
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-app);
+    border-radius: 50%;
+    border: 1.5px solid var(--text-main);
+    padding: 5px;
+}
+
+.encouragement-bubble-content {
+    flex-grow: 1;
+}
