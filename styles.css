@@ -1,0 +1,1218 @@
+/* ==========================================================================
+   CozyBoard - 温馨手账风待办与灵感看板主样式表
+   风格：温馨治愈奶油风 (Warm & Cozy Pastel)
+   ========================================================================== */
+
+/* 🍂 核心变量与设计系统 */
+:root {
+    --bg-app: #FAF6F0;          /* 温暖燕麦牛奶色 */
+    --bg-card: #FDFBF7;         /* 柔软云朵白 */
+    --border-cozy: #F0E5D8;     /* 极细暖麦色边框 */
+    
+    /* 🌸 治愈系马卡龙配色 */
+    --color-pink: #FFCCD5;      /* 樱花粉 */
+    --color-pink-hover: #FFA4B4;
+    --color-green: #CCE3DE;     /* 幼苗绿 */
+    --color-green-dark: #6C9A8B;
+    --color-yellow: #FFEBB4;    /* 黄油黄 */
+    --color-blue: #D8E2DC;      /* 风铃蓝 */
+    --color-blue-dark: #8EAF9D;
+    
+    /* ☕ 文字与深度 */
+    --text-main: #4E3629;       /* 摩卡暖褐 */
+    --text-muted: #8E7A6B;      /* 温暖浅褐 */
+    --shadow-soft: 0 10px 30px rgba(78, 54, 41, 0.05); /* 软糯呼吸感投影 */
+    --shadow-card: 0 8px 24px rgba(78, 54, 41, 0.04);
+    --shadow-active: 0 12px 28px rgba(78, 54, 41, 0.08);
+    
+    /* 📐 间距与圆角 */
+    --radius-lg: 24px;          /* 卡片大圆角 */
+    --radius-md: 16px;          /* 按钮、输入框圆角 */
+    --radius-sm: 10px;          /* 小标签圆角 */
+    
+    /* 🕰️ 动画时间 */
+    --transition-cozy: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-bounce: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+/* 🍦 全局重置与基础设定 */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: var(--bg-app);
+    color: var(--text-main);
+    font-family: "Nunito", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-x: hidden;
+    /* 背景加一点颗粒感手账纹理 */
+    background-image: 
+        radial-gradient(var(--border-cozy) 1px, transparent 0),
+        radial-gradient(var(--border-cozy) 1px, transparent 0);
+    background-size: 24px 24px;
+    background-position: 0 0, 12px 12px;
+}
+
+/* 🌸 粒子雨 Canvas (不影响点击) */
+#flower-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 999;
+    pointer-events: none; /* 穿透点击 */
+}
+
+/* 📂 主页面容器 */
+.app-container {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px 16px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* ==========================================================================
+   🧁 页面头部 (Cozy Header)
+   ========================================================================== */
+.app-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 24px;
+    background: var(--bg-card);
+    border: 1.5px solid var(--border-cozy);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.header-left {
+    display: flex;
+    flex-direction: column;
+}
+
+.header-logo {
+    font-family: "Fredoka", sans-serif;
+    font-weight: 700;
+    font-size: 28px;
+    color: var(--text-main);
+    letter-spacing: -0.5px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.header-subtitle {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 500;
+    margin-top: 2px;
+    letter-spacing: 0.5px;
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.date-widget {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    font-family: "Fredoka", sans-serif;
+}
+
+#current-date {
+    font-weight: 700;
+    font-size: 15px;
+}
+
+#current-day {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.vibe-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--color-pink);
+    color: var(--text-main);
+    padding: 6px 14px;
+    border-radius: 50px;
+    font-size: 13px;
+    font-weight: 700;
+    border: 1.5px solid var(--text-main);
+    box-shadow: 2px 2px 0px var(--text-main);
+    cursor: pointer;
+    transition: var(--transition-bounce);
+}
+
+.vibe-tag:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0px var(--text-main);
+}
+
+.vibe-tag:active {
+    transform: translate(1px, 1px);
+    box-shadow: 1px 1px 0px var(--text-main);
+}
+
+/* ==========================================================================
+   💌 每日寄语卡片 (Daily Quote Board)
+   ========================================================================== */
+.quote-card {
+    background: var(--bg-card);
+    border: 1.5px solid var(--border-cozy);
+    border-radius: var(--radius-lg);
+    padding: 20px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: var(--shadow-card);
+    position: relative;
+    overflow: hidden;
+    gap: 16px;
+}
+
+.quote-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 6px;
+    background: var(--color-pink);
+}
+
+.quote-content {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    max-width: 85%;
+}
+
+.quote-mark {
+    font-family: "Fredoka", sans-serif;
+    font-size: 40px;
+    color: var(--color-pink-hover);
+    line-height: 0.8;
+    margin-top: 6px;
+}
+
+#quote-text {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text-main);
+    font-style: italic;
+    line-height: 1.6;
+}
+
+.quote-author {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-left: 10px;
+    white-space: nowrap;
+    align-self: flex-end;
+}
+
+.btn-refresh {
+    background: var(--bg-app);
+    border: 1.5px solid var(--border-cozy);
+    color: var(--text-muted);
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: var(--transition-bounce);
+}
+
+.btn-refresh:hover {
+    background: var(--color-yellow);
+    color: var(--text-main);
+    transform: rotate(45deg) scale(1.05);
+    border-color: var(--text-main);
+}
+
+/* ==========================================================================
+   🧩 核心布局 - 双主看板 (Board Layout)
+   ========================================================================== */
+.board-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 20px;
+    flex-grow: 1;
+}
+
+.board-column {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* ==========================================================================
+   🌿 幼苗成长手记卡片 (Seedling Widget)
+   ========================================================================== */
+.seedling-card {
+    background: var(--bg-card);
+    border: 1.5px solid var(--border-cozy);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.seedling-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.seedling-header h3 {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.progress-badge {
+    background: var(--color-pink);
+    color: var(--text-main);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    border: 1px solid var(--text-main);
+}
+
+.seedling-body {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    background: rgba(250, 246, 240, 0.5);
+    padding: 16px;
+    border-radius: var(--radius-md);
+    border: 1px dashed var(--border-cozy);
+}
+
+.seedling-visual-wrapper {
+    position: relative;
+    width: 120px;
+    height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-card);
+    border-radius: 50%;
+    box-shadow: inset 0 2px 6px rgba(78, 54, 41, 0.05);
+}
+
+.progress-ring {
+    position: absolute;
+    transform: rotate(-90deg);
+}
+
+.progress-ring__circle {
+    transition: stroke-dashoffset 0.4s ease-out;
+}
+
+.seedling-graphic-container {
+    width: 80px;
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+}
+
+.seedling-svg {
+    width: 100%;
+    height: 100%;
+    transition: var(--transition-bounce);
+}
+
+/* 种子动态呼吸效果 */
+.pulse-glow {
+    animation: seedGlow 2s infinite ease-in-out;
+    transform-origin: center;
+}
+
+@keyframes seedGlow {
+    0%, 100% { transform: scale(1); opacity: 0.5; }
+    50% { transform: scale(1.15); opacity: 0.9; }
+}
+
+/* 气泡聊天框 */
+.motivation-bubble {
+    flex-grow: 1;
+    position: relative;
+    background: var(--bg-card);
+    border: 1.5px solid var(--text-main);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    box-shadow: 3px 3px 0px var(--border-cozy);
+    animation: bubbleFloat 4s infinite ease-in-out;
+}
+
+.motivation-bubble .arrow {
+    position: absolute;
+    left: -8px;
+    top: 50%;
+    transform: translateY(-50%) rotate(45deg);
+    width: 14px;
+    height: 14px;
+    background: var(--bg-card);
+    border-left: 1.5px solid var(--text-main);
+    border-bottom: 1.5px solid var(--text-main);
+}
+
+.motivation-bubble p {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-main);
+}
+
+@keyframes bubbleFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+}
+
+/* ==========================================================================
+   📝 待办事项清单 (To-Do List Container)
+   ========================================================================== */
+.task-card {
+    background: var(--bg-card);
+    border: 1.5px solid var(--border-cozy);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    flex-grow: 1;
+}
+
+.task-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.task-card-header h3 {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.task-stats {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 500;
+}
+
+/* 添加任务表单 */
+.task-add-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: rgba(250, 246, 240, 0.4);
+    padding: 12px;
+    border-radius: var(--radius-md);
+    border: 1.5px solid var(--border-cozy);
+}
+
+#task-input {
+    width: 100%;
+    border: 1.5px solid var(--border-cozy);
+    background: var(--bg-card);
+    color: var(--text-main);
+    padding: 10px 16px;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    outline: none;
+    font-weight: 500;
+    transition: var(--transition-cozy);
+}
+
+#task-input:focus {
+    border-color: var(--text-main);
+    box-shadow: 0 0 0 3px rgba(255, 204, 213, 0.4);
+}
+
+.form-row-accessories {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.select-cute {
+    background: var(--bg-card);
+    border: 1.5px solid var(--border-cozy);
+    color: var(--text-main);
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    outline: none;
+    cursor: pointer;
+    font-weight: 600;
+    transition: var(--transition-cozy);
+}
+
+.select-cute:focus {
+    border-color: var(--text-main);
+}
+
+.btn-add-task {
+    flex-grow: 1;
+    background: var(--color-pink);
+    border: 1.5px solid var(--text-main);
+    color: var(--text-main);
+    font-weight: 700;
+    padding: 8px 16px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 2px 2px 0 var(--text-main);
+    transition: var(--transition-bounce);
+}
+
+.btn-add-task:hover {
+    background: var(--color-pink-hover);
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0 var(--text-main);
+}
+
+.btn-add-task:active {
+    transform: translate(1px, 1px);
+    box-shadow: 1px 1px 0 var(--text-main);
+}
+
+/* 分类过滤器小标签 */
+.task-filters {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+}
+
+/* 美化横向滚动条 */
+.task-filters::-webkit-scrollbar {
+    height: 4px;
+}
+.task-filters::-webkit-scrollbar-thumb {
+    background: var(--border-cozy);
+    border-radius: 4px;
+}
+
+.filter-tab {
+    background: var(--bg-app);
+    border: 1px solid var(--border-cozy);
+    color: var(--text-muted);
+    padding: 6px 12px;
+    border-radius: 50px;
+    font-size: 13px;
+    cursor: pointer;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: var(--transition-cozy);
+}
+
+.filter-tab:hover {
+    border-color: var(--text-main);
+    color: var(--text-main);
+}
+
+.filter-tab.active {
+    background: var(--text-main);
+    color: var(--bg-card);
+    border-color: var(--text-main);
+}
+
+/* 列表渲染容器 */
+.todo-list-wrapper {
+    flex-grow: 1;
+    position: relative;
+    min-height: 200px;
+}
+
+.todo-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+/* 单条待办设计 */
+.todo-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: var(--bg-card);
+    border: 1.5px solid var(--border-cozy);
+    border-radius: var(--radius-md);
+    transition: var(--transition-bounce);
+    animation: cardIn 0.3s ease-out;
+}
+
+@keyframes cardIn {
+    0% { transform: translateY(8px); opacity: 0; }
+    100% { transform: translateY(0); opacity: 1; }
+}
+
+.todo-item:hover {
+    border-color: var(--text-main);
+    box-shadow: var(--shadow-active);
+    transform: translateY(-2px);
+}
+
+.todo-item-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    max-width: 80%;
+}
+
+/* 精美自定义复选框 */
+.todo-checkbox-wrapper {
+    position: relative;
+    width: 22px;
+    height: 22px;
+    cursor: pointer;
+}
+
+.todo-checkbox-wrapper input {
+    position: absolute;
+    opacity: 0;
+    cursor: pointer;
+    height: 0;
+    width: 0;
+}
+
+.checkbox-custom {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 22px;
+    width: 22px;
+    background-color: var(--bg-card);
+    border: 2px solid var(--text-main);
+    border-radius: 6px;
+    transition: var(--transition-bounce);
+}
+
+.todo-checkbox-wrapper:hover .checkbox-custom {
+    background-color: var(--color-pink);
+    transform: scale(1.1);
+}
+
+.todo-checkbox-wrapper input:checked ~ .checkbox-custom {
+    background-color: var(--color-pink);
+    border-color: var(--text-main);
+    transform: scale(1);
+}
+
+.checkbox-custom:after {
+    content: "";
+    position: absolute;
+    display: none;
+    left: 6px;
+    top: 2px;
+    width: 5px;
+    height: 10px;
+    border: solid var(--text-main);
+    border-width: 0 2.5px 2.5px 0;
+    transform: rotate(45deg);
+}
+
+.todo-checkbox-wrapper input:checked ~ .checkbox-custom:after {
+    display: block;
+}
+
+/* 待办文本与分类徽章 */
+.todo-text-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.todo-text {
+    font-size: 15px;
+    font-weight: 600;
+    transition: var(--transition-cozy);
+    word-break: break-all;
+}
+
+/* 划掉待办样式 */
+.todo-item.completed {
+    background: rgba(250, 246, 240, 0.6);
+    border-color: var(--border-cozy);
+}
+
+.todo-item.completed .todo-text {
+    text-decoration: line-through;
+    color: var(--text-muted);
+}
+
+.todo-badges {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+}
+
+.badge {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-weight: 700;
+    border: 1px solid var(--text-main);
+}
+
+.badge.category {
+    background: var(--bg-app);
+}
+
+.badge.priority-重要 {
+    background: var(--color-pink);
+}
+
+.badge.priority-日常 {
+    background: var(--color-yellow);
+}
+
+.badge.priority-闲暇 {
+    background: var(--color-blue);
+}
+
+/* 删除按钮 */
+.btn-delete-todo {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    transition: var(--transition-cozy);
+}
+
+.btn-delete-todo:hover {
+    background: #FFE2E2;
+    color: #FF6B6B;
+    transform: scale(1.1);
+}
+
+/* 空白状态 */
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-muted);
+    gap: 12px;
+}
+
+.empty-state p {
+    font-size: 14px;
+    font-weight: 500;
+}
+
+/* ==========================================================================
+   🎯 拍立得愿望看板 (Vision Polaroid Board)
+   ========================================================================== */
+.vision-board-card {
+    background: var(--bg-card);
+    border: 1.5px solid var(--border-cozy);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    box-shadow: var(--shadow-card);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+/* 手账胶带条标题 */
+.card-title-tape {
+    position: relative;
+    align-self: center;
+    margin-top: -34px;
+    margin-bottom: 8px;
+}
+
+.card-title-tape h3 {
+    background: var(--color-pink);
+    border: 1.5px solid var(--text-main);
+    padding: 6px 24px;
+    font-size: 17px;
+    font-weight: 700;
+    box-shadow: 2px 2px 0 var(--text-main);
+    transform: rotate(-1deg);
+    border-radius: 4px;
+    color: var(--text-main);
+}
+
+.tape-piece {
+    position: absolute;
+    width: 40px;
+    height: 16px;
+    background: rgba(255, 235, 180, 0.7); /* 半透明胶带 */
+    border-left: 1px dashed rgba(78, 54, 41, 0.3);
+    border-right: 1px dashed rgba(78, 54, 41, 0.3);
+    top: -6px;
+}
+
+.tape-piece.left {
+    left: -20px;
+    transform: rotate(-15deg);
+}
+
+.tape-piece.right {
+    right: -20px;
+    transform: rotate(15deg);
+}
+
+.section-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+    text-align: center;
+    font-weight: 500;
+    margin-top: -8px;
+}
+
+.vision-add-form {
+    display: flex;
+    gap: 8px;
+}
+
+#vision-input {
+    flex-grow: 1;
+    border: 1.5px solid var(--border-cozy);
+    background: var(--bg-app);
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    outline: none;
+    font-weight: 500;
+    transition: var(--transition-cozy);
+}
+
+#vision-input:focus {
+    border-color: var(--text-main);
+    background: var(--bg-card);
+}
+
+.btn-add-vision {
+    background: var(--color-yellow);
+    border: 1.5px solid var(--text-main);
+    color: var(--text-main);
+    padding: 0 14px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 2px 2px 0 var(--text-main);
+    transition: var(--transition-bounce);
+}
+
+.btn-add-vision:hover {
+    background: #FFE29A;
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0 var(--text-main);
+}
+
+.btn-add-vision:active {
+    transform: translate(1px, 1px);
+    box-shadow: 1px 1px 0 var(--text-main);
+}
+
+/* 拍立得卡片区域 */
+.vision-grid-container {
+    overflow-y: auto;
+    max-height: 380px;
+    padding: 8px 4px;
+}
+
+/* 滚动条美化 */
+.vision-grid-container::-webkit-scrollbar {
+    width: 6px;
+}
+.vision-grid-container::-webkit-scrollbar-thumb {
+    background: var(--border-cozy);
+    border-radius: 3px;
+}
+
+.vision-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+}
+
+/* 拍立得卡片主体 */
+.polaroid-card {
+    background: white;
+    border: 1.5px solid var(--border-cozy);
+    border-radius: 12px;
+    padding: 10px 10px 16px 10px;
+    box-shadow: 0 4px 12px rgba(78, 54, 41, 0.04);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    position: relative;
+    cursor: pointer;
+    transition: var(--transition-bounce);
+    animation: cardIn 0.4s ease-out;
+}
+
+/* 图钉饰物 */
+.polaroid-pin {
+    position: absolute;
+    top: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 14px;
+    height: 14px;
+    z-index: 5;
+}
+
+.polaroid-card:hover {
+    transform: scale(1.03) rotate(1deg);
+    box-shadow: 0 8px 20px rgba(78, 54, 41, 0.07);
+    border-color: var(--text-main);
+    z-index: 10;
+}
+
+/* 视觉框 */
+.polaroid-photo {
+    width: 100%;
+    height: 100px;
+    border-radius: 6px;
+    overflow: hidden;
+    position: relative;
+    border: 1px solid rgba(78, 54, 41, 0.05);
+}
+
+/* 风景渐变底图 */
+.polaroid-photo.gradient-0 { background: linear-gradient(135deg, #FFCCD5, #FFF3CD); }
+.polaroid-photo.gradient-1 { background: linear-gradient(135deg, #CCE3DE, #D8E2DC); }
+.polaroid-photo.gradient-2 { background: linear-gradient(135deg, #E2D4F0, #FFCCD5); }
+.polaroid-photo.gradient-3 { background: linear-gradient(135deg, #FFEBB4, #CCE3DE); }
+
+.polaroid-sparkles {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: white;
+    opacity: 0.8;
+}
+
+.polaroid-card.achieved .polaroid-photo {
+    filter: grayscale(0.2) opacity(0.7);
+}
+
+/* 实现了的拍立得盖章 */
+.achieved-stamp {
+    position: absolute;
+    top: 25px;
+    right: 15px;
+    border: 2px dashed #FF6B6B;
+    color: #FF6B6B;
+    font-size: 11px;
+    font-weight: 900;
+    padding: 2px 6px;
+    border-radius: 4px;
+    transform: rotate(15deg);
+    font-family: "Fredoka", sans-serif;
+    letter-spacing: 1px;
+    z-index: 5;
+    background: rgba(255,255,255,0.9);
+    animation: stampIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.5) forwards;
+}
+
+@keyframes stampIn {
+    0% { transform: scale(3) rotate(45deg); opacity: 0; }
+    100% { transform: scale(1) rotate(15deg); opacity: 1; }
+}
+
+.polaroid-caption {
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    color: var(--text-main);
+    font-family: "Nunito", sans-serif;
+    word-break: break-all;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 32px;
+}
+
+.polaroid-card.achieved .polaroid-caption {
+    text-decoration: line-through;
+    color: var(--text-muted);
+}
+
+/* ==========================================================================
+   📌 温暖手写冰箱贴便签 (Cozy Notes Board)
+   ========================================================================== */
+.notes-card {
+    background: var(--bg-card);
+    border: 1.5px solid var(--border-cozy);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.notes-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.notes-header h3 {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.btn-icon {
+    background: var(--bg-app);
+    border: 1.5px solid var(--border-cozy);
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--text-main);
+    transition: var(--transition-bounce);
+}
+
+.btn-icon:hover {
+    background: var(--color-pink);
+    border-color: var(--text-main);
+    transform: scale(1.1) rotate(90deg);
+}
+
+/* 冰箱贴画架 */
+.notes-board {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    min-height: 130px;
+    padding: 10px;
+    background: #FAF6F0;
+    border-radius: var(--radius-md);
+    border: 1.5px dashed var(--border-cozy);
+    position: relative;
+}
+
+/* 手写纸张 */
+.sticky-note {
+    width: calc(50% - 6px);
+    min-height: 100px;
+    padding: 14px 12px;
+    position: relative;
+    box-shadow: 2px 4px 10px rgba(78, 54, 41, 0.05);
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: var(--transition-bounce);
+    cursor: grab;
+    animation: cardIn 0.3s ease-out;
+}
+
+.sticky-note:active {
+    cursor: grabbing;
+    transform: scale(1.02) rotate(0deg) !important;
+    z-index: 100;
+    box-shadow: 4px 8px 16px rgba(78, 54, 41, 0.1);
+}
+
+/* 不同便签底色 */
+.sticky-note.color-0 { background: #FFF9E6; border-left: 4px solid #FFE3A3; } /* 黄 */
+.sticky-note.color-1 { background: #FFF0F2; border-left: 4px solid #FFAEB9; } /* 粉 */
+.sticky-note.color-2 { background: #EBF7F5; border-left: 4px solid #ACDFD5; } /* 绿 */
+.sticky-note.color-3 { background: #F0F4FF; border-left: 4px solid #BDCFFF; } /* 蓝 */
+
+/* 便签顶部的磁铁 */
+.sticky-magnet {
+    position: absolute;
+    top: -6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 28px;
+    height: 12px;
+    border-radius: 6px;
+    border: 1px solid var(--text-main);
+    box-shadow: 1px 1px 2px rgba(78, 54, 41, 0.1);
+}
+.sticky-note.color-0 .sticky-magnet { background: #FFCE54; }
+.sticky-note.color-1 .sticky-magnet { background: #FC6E51; }
+.sticky-note.color-2 .sticky-magnet { background: #A0D468; }
+.sticky-note.color-3 .sticky-magnet { background: #4FC1E9; }
+
+.sticky-note-text {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-main);
+    border: none;
+    background: transparent;
+    width: 100%;
+    resize: none;
+    outline: none;
+    font-family: "Nunito", sans-serif;
+    word-break: break-all;
+    min-height: 48px;
+    margin-top: 4px;
+}
+
+.sticky-note-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10px;
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+.btn-delete-note {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    opacity: 0;
+    transition: var(--transition-cozy);
+    padding: 2px;
+    border-radius: 4px;
+}
+
+.sticky-note:hover .btn-delete-note {
+    opacity: 1;
+}
+
+.btn-delete-note:hover {
+    color: #FF6B6B;
+    background: rgba(255,255,255,0.7);
+}
+
+/* ==========================================================================
+   🌻 底部设计与响应式适配
+   ========================================================================== */
+.app-footer {
+    text-align: center;
+    padding: 20px 0;
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 600;
+    border-top: 1.5px dashed var(--border-cozy);
+    margin-top: auto;
+}
+
+/* 📱 响应式适配 (Media Queries) */
+@media (max-width: 900px) {
+    .board-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .app-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+    }
+    
+    .header-right {
+        width: 100%;
+        justify-content: space-between;
+    }
+    
+    .date-widget {
+        align-items: flex-start;
+    }
+}
+
+@media (max-width: 480px) {
+    body {
+        font-size: 14px;
+    }
+    
+    .app-container {
+        padding: 12px 10px;
+    }
+    
+    .header-logo {
+        font-size: 24px;
+    }
+    
+    .quote-card {
+        padding: 16px;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .quote-content {
+        max-width: 100%;
+    }
+    
+    .btn-refresh {
+        align-self: flex-end;
+    }
+    
+    .seedling-body {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+    
+    .motivation-bubble .arrow {
+        left: 50%;
+        top: -8px;
+        transform: translateX(-50%) rotate(45deg);
+        border-left: 1.5px solid var(--text-main);
+        border-top: 1.5px solid var(--text-main);
+        border-bottom: none;
+        border-right: none;
+    }
+    
+    .form-row-accessories {
+        flex-wrap: wrap;
+    }
+    
+    .select-cute {
+        flex-grow: 1;
+    }
+    
+    .vision-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .sticky-note {
+        width: 100%;
+    }
+}

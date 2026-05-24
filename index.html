@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CozyBoard - 温馨手账待办与灵感看板 🌱</title>
+    
+    <!-- 引入圆润可爱的 Google 字体 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&family=Nunito:ital,wght@0,200..1000;1,200..1000&display=swap" rel="stylesheet">
+    
+    <!-- 样式表连接 -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- 樱花瓣雨 Canvas 背景 -->
+    <canvas id="flower-canvas"></canvas>
+
+    <div class="app-container">
+        <!-- 🌸 顶栏信息 (Cozy Header) -->
+        <header class="app-header">
+            <div class="header-left">
+                <span class="header-logo">CozyBoard 🌱</span>
+                <span class="header-subtitle">你的治愈系手账空间</span>
+            </div>
+            <div class="header-right">
+                <div class="date-widget">
+                    <span id="current-date">2026年05月21日</span>
+                    <span id="current-day">星期四</span>
+                </div>
+                <div class="vibe-tag">
+                    <svg class="icon" viewBox="0 0 24 24" width="18" height="18">
+                        <path d="M12 3a9 9 0 1 0 9 9 9.97 9.97 0 0 0-9-9zm0 16a7 7 0 1 1 7-7 7.006 7.006 0 0 1-7 7z" fill="currentColor"/>
+                        <circle cx="12" cy="12" r="3" fill="currentColor"/>
+                    </svg>
+                    <span id="vibe-text">元气满满 🍓</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- 💌 每日打气寄语 (Daily Quote Board) -->
+        <section class="quote-card">
+            <div class="quote-content">
+                <span class="quote-mark">“</span>
+                <p id="quote-text">生活并不需要每天都完美，只要今天比昨天多了一点小确幸就好。</p>
+                <span class="quote-author" id="quote-author">—— 暖心树洞</span>
+            </div>
+            <button class="btn-refresh" id="btn-refresh-quote" title="换一句温暖的话">
+                <svg viewBox="0 0 24 24" width="20" height="20">
+                    <path d="M19.007 10a8.007 8.007 0 1 0-1.896 5.378l1.433 1.433A9.996 9.996 0 1 1 21 10h-1.993zM12 17a5 5 0 1 1 5-5 5.006 5.006 0 0 1-5 5z" fill="currentColor"/>
+                    <path d="M21 4v6h-6z" fill="currentColor"/>
+                </svg>
+            </button>
+        </section>
+
+        <!-- 🧩 核心主画板 (Main Board) -->
+        <main class="board-grid">
+            
+            <!-- ----------------- 左侧：今日手账待办 ----------------- -->
+            <section class="board-column column-left">
+                <!-- 🌿 幼苗成长互动盘 -->
+                <div class="seedling-card">
+                    <div class="seedling-header">
+                        <h3>幼苗成长手记 🪴</h3>
+                        <span class="progress-badge" id="progress-percentage">0% 已完成</span>
+                    </div>
+                    
+                    <div class="seedling-body">
+                        <!-- 环形进度条和小幼苗 -->
+                        <div class="seedling-visual-wrapper">
+                            <svg class="progress-ring" width="120" height="120">
+                                <circle class="progress-ring__circle-bg" stroke="#F0E5D8" stroke-width="8" fill="transparent" r="50" cx="60" cy="60"/>
+                                <circle class="progress-ring__circle" stroke="#FFCCD5" stroke-width="8" fill="transparent" r="50" cx="60" cy="60" stroke-dasharray="314.16 314.16" stroke-dashoffset="314.16"/>
+                            </svg>
+                            
+                            <!-- 动态幼苗图形 -->
+                            <div class="seedling-graphic-container" id="seedling-avatar">
+                                <!-- 状态 1：种子状态 (默认) -->
+                                <svg class="seedling-svg state-seed" id="seed-svg" viewBox="0 0 100 100">
+                                    <!-- 盆子 -->
+                                    <path d="M25,65 L75,65 L68,85 L32,85 Z" fill="#EAD5C3" stroke="#4E3629" stroke-width="2.5"/>
+                                    <!-- 泥土 -->
+                                    <path d="M22,65 Q50,60 78,65 L75,69 L25,69 Z" fill="#917A63" stroke="#4E3629" stroke-width="2.5"/>
+                                    <!-- 种子 -->
+                                    <ellipse cx="50" cy="58" rx="8" ry="5" fill="#CBB8A1" stroke="#4E3629" stroke-width="2"/>
+                                    <!-- 泥土里的小嫩芽光圈 -->
+                                    <circle cx="50" cy="58" r="14" stroke="#FFEBB4" stroke-width="1.5" stroke-dasharray="4 4" fill="none" class="pulse-glow"/>
+                                </svg>
+                            </div>
+                        </div>
+                        
+                        <!-- 动态鼓励气泡 -->
+                        <div class="motivation-bubble">
+                            <span class="arrow"></span>
+                            <p id="motivation-text">小种子正在泥土里伸懒腰呢，快去完成一个任务唤醒它吧！🌱</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 📝 手账清单主卡片 -->
+                <div class="task-card">
+                    <div class="task-card-header">
+                        <h3>我的今日小清单</h3>
+                        <div class="task-stats">
+                            <span id="task-count">共 0 项</span>
+                        </div>
+                    </div>
+
+                    <!-- 添加新任务表单 -->
+                    <form id="task-form" class="task-add-form">
+                        <input type="text" id="task-input" placeholder="写个小目标，今天去完成吧..." required maxlength="40">
+                        
+                        <div class="form-row-accessories">
+                            <!-- 分类标签 -->
+                            <select id="task-category" class="select-cute">
+                                <option value="生活">🌸 生活</option>
+                                <option value="学习">📚 学习</option>
+                                <option value="工作">💼 工作</option>
+                                <option value="灵感">✨ 灵感</option>
+                            </select>
+                            
+                            <!-- 优先级选择 -->
+                            <select id="task-priority" class="select-cute">
+                                <option value="日常">🍀 日常项</option>
+                                <option value="重要">⭐ 重要项</option>
+                                <option value="闲暇">🛋️ 闲暇项</option>
+                            </select>
+
+                            <button type="submit" class="btn-add-task" title="添加待办">
+                                <svg viewBox="0 0 24 24" width="20" height="20">
+                                    <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" fill="currentColor"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- 分类过滤器 -->
+                    <div class="task-filters">
+                        <button class="filter-tab active" data-filter="全部">🌾 全部</button>
+                        <button class="filter-tab" data-filter="生活">🌸 生活</button>
+                        <button class="filter-tab" data-filter="学习">📚 学习</button>
+                        <button class="filter-tab" data-filter="工作">💼 工作</button>
+                        <button class="filter-tab" data-filter="灵感">✨ 灵感</button>
+                    </div>
+
+                    <!-- 待办列表 -->
+                    <div class="todo-list-wrapper">
+                        <ul id="todo-list" class="todo-list">
+                            <!-- JS 动态注入任务项 -->
+                        </ul>
+                        <!-- 空状态展示 -->
+                        <div id="todo-empty-state" class="empty-state">
+                            <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' width='60' height='60'><path d='M50 20 C60 20, 68 28, 68 38 C68 53, 50 78, 50 78 C50 78, 32 53, 32 38 C32 28, 40 20, 50 20 Z' fill='%23FFCCD5'/><circle cx='50' cy='38' r='8' fill='white'/></svg>" alt="empty">
+                            <p>今天还没有安排任何待办哦，<br>喝杯茶，写下你的第一个小确幸吧！🍵</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ----------------- 右侧：灵感与愿望板 ----------------- -->
+            <section class="board-column column-right">
+                <!-- 🎯 拍立得愿望看板 -->
+                <div class="vision-board-card">
+                    <div class="card-title-tape">
+                        <span class="tape-piece left"></span>
+                        <h3>✨ 灵感与愿望拍立得</h3>
+                        <span class="tape-piece right"></span>
+                    </div>
+                    
+                    <p class="section-desc">把当下的向往和灵感贴在墙上吧，双击卡片可以悄悄实现它哦！</p>
+
+                    <!-- 新增愿望极简入口 -->
+                    <form id="vision-form" class="vision-add-form">
+                        <input type="text" id="vision-input" placeholder="种下一个近期小愿望（例：去海边看日落 🌊）..." required maxlength="30">
+                        <button type="submit" class="btn-add-vision" title="贴在墙上">
+                            <svg viewBox="0 0 24 24" width="18" height="18">
+                                <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" fill="currentColor"/>
+                            </svg>
+                        </button>
+                    </form>
+
+                    <!-- 拍立得网格墙 -->
+                    <div class="vision-grid-container">
+                        <div id="vision-grid" class="vision-grid">
+                            <!-- 动态加载拍立得卡片 -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 📌 暖心手写冰箱贴便签 -->
+                <div class="notes-card">
+                    <div class="notes-header">
+                        <h3>📌 治愈灵感冰箱贴</h3>
+                        <button id="btn-add-note" class="btn-icon" title="撕一张新便签">
+                            <svg viewBox="0 0 24 24" width="20" height="20">
+                                <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" fill="currentColor"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <p class="section-desc">随时记下脑海中闪过的一句话、一种心情，冰箱贴可随意拖曳排列哦！</p>
+                    
+                    <!-- 便签容纳板 -->
+                    <div id="notes-board" class="notes-board">
+                        <!-- 便签卡片由 JS 动态生成 -->
+                    </div>
+                </div>
+            </section>
+        </main>
+        
+        <!-- 🌻 底部版权与打气 -->
+        <footer class="app-footer">
+            <p>Made with 💖 by Antigravity | CozyBoard 给你每一天的温暖陪伴</p>
+        </footer>
+    </div>
+
+    <!-- JS 逻辑加载 -->
+    <script src="app.js"></script>
+</body>
+</html>
