@@ -1216,3 +1216,320 @@ body {
         width: 100%;
     }
 }
+
+/* ==========================================================================
+   ⏱️ 专注倒计时样式 (Cozy Timer Styles)
+   ========================================================================== */
+.timer-card {
+    background: var(--bg-card);
+    border: 1.5px solid var(--border-cozy);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.timer-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.timer-header h3 {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.timer-vibe {
+    font-size: 12px;
+    background: var(--color-blue);
+    color: var(--text-main);
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-weight: 700;
+    border: 1px solid var(--text-main);
+}
+
+.timer-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    background: rgba(250, 246, 240, 0.5);
+    padding: 20px;
+    border-radius: var(--radius-md);
+    border: 1px dashed var(--border-cozy);
+}
+
+.timer-display {
+    font-family: "Fredoka", sans-serif;
+    font-size: 52px;
+    font-weight: 700;
+    color: var(--text-main);
+    letter-spacing: 2px;
+    text-shadow: 2px 2px 0 rgba(78, 54, 41, 0.05);
+    background: var(--bg-card);
+    padding: 8px 30px;
+    border-radius: var(--radius-md);
+    border: 2px solid var(--text-main);
+    box-shadow: 3px 3px 0 var(--border-cozy);
+}
+
+.timer-presets {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+}
+
+.btn-preset {
+    flex: 1;
+    background: var(--bg-card);
+    border: 1.5px solid var(--border-cozy);
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 4px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: var(--transition-cozy);
+}
+
+.btn-preset:hover {
+    border-color: var(--text-main);
+    color: var(--text-main);
+}
+
+.btn-preset.active {
+    background: var(--color-yellow);
+    color: var(--text-main);
+    border-color: var(--text-main);
+}
+
+.timer-controls {
+    display: flex;
+    gap: 12px;
+    width: 100%;
+    margin-top: 4px;
+}
+
+.btn-timer-control {
+    flex: 1;
+    background: var(--bg-card);
+    border: 1.5px solid var(--border-cozy);
+    color: var(--text-main);
+    font-size: 14px;
+    font-weight: 700;
+    padding: 10px 16px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: var(--transition-bounce);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-timer-control.primary {
+    background: var(--color-pink);
+    border-color: var(--text-main);
+    box-shadow: 3px 3px 0 var(--text-main);
+}
+
+.btn-timer-control.primary:hover {
+    background: var(--color-pink-hover);
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 var(--text-main);
+}
+
+.btn-timer-control.primary:active {
+    transform: translate(1px, 1px);
+    box-shadow: 1px 1px 0 var(--text-main);
+}
+
+.btn-timer-control:not(.primary):hover {
+    border-color: var(--text-main);
+    background: var(--bg-app);
+}
+
+/* ==========================================================================
+   📅 弹窗式温馨月历样式 (Cozy Calendar Modal)
+   ========================================================================== */
+#date-widget-btn {
+    cursor: pointer;
+    transition: var(--transition-bounce);
+}
+
+#date-widget-btn:hover {
+    transform: scale(1.03);
+    box-shadow: 0 0 12px rgba(255, 204, 213, 0.4);
+    border-color: var(--color-pink-hover);
+}
+
+/* 弹窗遮罩层 */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(78, 54, 41, 0.3);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+}
+
+.modal-overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* 月历卡片 */
+.calendar-card {
+    background: var(--bg-card);
+    border: 2px solid var(--text-main);
+    border-radius: var(--radius-lg);
+    width: 90%;
+    max-width: 380px;
+    padding: 24px;
+    box-shadow: 0 20px 50px rgba(78, 54, 41, 0.15), 6px 6px 0 var(--text-main);
+    position: relative;
+    transform: scale(0.9);
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.modal-overlay.active .calendar-card {
+    transform: scale(1);
+}
+
+.calendar-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    border-bottom: 2px dashed var(--border-cozy);
+    padding-bottom: 10px;
+}
+
+.calendar-card-header h3 {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.btn-close {
+    background: transparent;
+    border: none;
+    font-size: 28px;
+    color: var(--text-muted);
+    cursor: pointer;
+    line-height: 1;
+    transition: var(--transition-cozy);
+}
+
+.btn-close:hover {
+    color: #FF6B6B;
+    transform: scale(1.1);
+}
+
+.calendar-month-selector {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: "Fredoka", sans-serif;
+    font-weight: 700;
+    margin-bottom: 16px;
+    background: var(--bg-app);
+    padding: 6px 12px;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--border-cozy);
+}
+
+.btn-month-nav {
+    background: transparent;
+    border: none;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-main);
+    cursor: pointer;
+    padding: 0 8px;
+    transition: var(--transition-cozy);
+}
+
+.btn-month-nav:hover {
+    color: var(--color-pink-hover);
+    transform: scale(1.2);
+}
+
+#calendar-month-year {
+    font-size: 15px;
+}
+
+/* 网格布局 */
+.calendar-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    text-align: center;
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+}
+
+.calendar-days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    row-gap: 8px;
+    text-align: center;
+}
+
+.calendar-day-item {
+    font-family: "Fredoka", sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: var(--transition-cozy);
+}
+
+.calendar-day-item:hover {
+    background: var(--border-cozy);
+}
+
+.calendar-day-item.prev-next {
+    color: #D0C5B8;
+}
+
+/* 今天的特殊标记 (粉圈笑脸感) */
+.calendar-day-item.today {
+    background: var(--color-pink);
+    color: var(--text-main);
+    border: 1.5px solid var(--text-main);
+    font-weight: 700;
+    box-shadow: 2px 2px 0 rgba(78, 54, 41, 0.1);
+}
+
+.calendar-day-item.selected {
+    background: var(--color-yellow);
+    border: 1.5px solid var(--text-main);
+    color: var(--text-main);
+    font-weight: 700;
+}
+
+.calendar-footer {
+    text-align: center;
+    font-size: 12px;
+    font-style: italic;
+    color: var(--text-muted);
+    margin-top: 20px;
+    border-top: 1.5px dashed var(--border-cozy);
+    padding-top: 12px;
+}

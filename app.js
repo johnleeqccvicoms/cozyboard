@@ -749,6 +749,281 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
     // ==========================================================================
+    // 🎵 6.5. 治愈系合成风铃音效 (Synthesized Chime Sound)
+    // ==========================================================================
+    const playCozyChime = () => {
+        try {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContext) return;
+            const audioCtx = new AudioContext();
+            
+            // 第一声：清亮的高音 (Ab5)
+            const osc1 = audioCtx.createOscillator();
+            const gain1 = audioCtx.createGain();
+            osc1.type = 'sine';
+            osc1.frequency.setValueAtTime(830.61, audioCtx.currentTime); // Ab5
+            gain1.gain.setValueAtTime(0.12, audioCtx.currentTime);
+            gain1.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 1.2);
+            osc1.connect(gain1);
+            gain1.connect(audioCtx.destination);
+            osc1.start();
+            osc1.stop(audioCtx.currentTime + 1.2);
+
+            // 第二声：温馨延时的更高音 (C6)
+            setTimeout(() => {
+                const osc2 = audioCtx.createOscillator();
+                const gain2 = audioCtx.createGain();
+                osc2.type = 'sine';
+                osc2.frequency.setValueAtTime(1046.50, audioCtx.currentTime); // C6
+                gain2.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                gain2.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 1.5);
+                osc2.connect(gain2);
+                gain2.connect(audioCtx.destination);
+                osc2.start();
+                osc2.stop(audioCtx.currentTime + 1.5);
+            }, 120);
+        } catch (e) {
+            console.log("Audio API is blocked or not supported by browser.");
+        }
+    };
+
+
+    // ==========================================================================
+    // ⏱️ 6.6. Cozy 专注倒计时逻辑 (Cozy Countdown Timer)
+    // ==========================================================================
+    let timerInterval = null;
+    let timeLeft = 300; // 默认 5 分钟 (300 秒)
+    let timerRunning = false;
+
+    const timerClock = document.getElementById('timer-clock');
+    const timerStatus = document.getElementById('timer-status');
+    const btnTimerStart = document.getElementById('btn-timer-start');
+    const btnTimerReset = document.getElementById('btn-timer-reset');
+    const presetButtons = document.querySelectorAll('.btn-preset');
+
+    // 格式化时间显示 (秒 -> 分:秒)
+    const formatTime = (seconds) => {
+        const mins = Math.floor(seconds / 60);
+        const secs = seconds % 60;
+        return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    };
+
+    // 渲染时钟显示
+    const updateTimerDisplay = () => {
+        timerClock.textContent = formatTime(timeLeft);
+    };
+
+    // 预设按钮事件
+    presetButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            if (timerRunning) {
+                // 如果正在运行，先停止
+                clearInterval(timerInterval);
+                timerRunning = false;
+                btnTimerStart.textContent = "开始专注 ✨";
+            }
+            
+            presetButtons.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            
+            timeLeft = parseInt(btn.dataset.time, 10);
+            updateTimerDisplay();
+            
+            // 状态话语切换
+            if (timeLeft === 300) {
+                timerStatus.textContent = "伸个懒腰，放松五分钟 🌸";
+            } else if (timeLeft === 1500) {
+                timerStatus.textContent = "喝杯茶，准备开始专注 🍵";
+            } else {
+                timerStatus.textContent = "全力以赴，高效冲刺 💼";
+            }
+        });
+    });
+
+    // 开始/暂停按钮
+    btnTimerStart.addEventListener('click', () => {
+        if (timerRunning) {
+            // 暂停
+            clearInterval(timerInterval);
+            timerRunning = false;
+            btnTimerStart.textContent = "继续专注 ✨";
+            timerStatus.textContent = "倒计时已暂停 ⏸️";
+        } else {
+            // 开始
+            timerRunning = true;
+            btnTimerStart.textContent = "暂停 ⏸️";
+            timerStatus.textContent = "正在专注中，加油哦！📚";
+            
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    timerRunning = false;
+                    btnTimerStart.textContent = "开始专注 ✨";
+                    timerStatus.textContent = "太棒啦！专注圆满结束 💮";
+                    
+                    // 🔔 触发三大惊喜反馈：
+                    playCozyChime();          // 1. 合成风铃音效
+                    startFlowerConfetti(100);  // 2. 樱花漫天庆祝
+                    
+                    // 3. 弹窗或小气泡打气
+                    const prevMotivation = motivationText.textContent;
+                    motivationText.textContent = "✨ 哇！你刚刚完成了一次了不起的专注！给你发一朵大红花！🌸";
+                    setTimeout(() => {
+                        motivationText.textContent = prevMotivation;
+                    }, 8000);
+                    
+                    // 重设为当前高亮的预设时间
+                    const activePreset = document.querySelector('.btn-preset.active');
+                    timeLeft = activePreset ? parseInt(activePreset.dataset.time, 10) : 300;
+                    updateTimerDisplay();
+                }
+            }, 1000);
+        }
+    });
+
+    // 重置按钮
+    btnTimerReset.addEventListener('click', () => {
+        clearInterval(timerInterval);
+        timerRunning = false;
+        btnTimerStart.textContent = "开始专注 ✨";
+        
+        const activePreset = document.querySelector('.btn-preset.active');
+        timeLeft = activePreset ? parseInt(activePreset.dataset.time, 10) : 300;
+        updateTimerDisplay();
+        timerStatus.textContent = "喝杯茶，重新准备专注 🍵";
+    });
+
+    // 初始化时钟
+    updateTimerDisplay();
+
+
+    // ==========================================================================
+    // 📅 6.7. Cozy 弹窗月历逻辑 (Cozy Calendar Modal Overlay)
+    // ==========================================================================
+    const dateWidgetBtn = document.getElementById('date-widget-btn');
+    const calendarModal = document.getElementById('calendar-modal');
+    const btnCloseCalendar = document.getElementById('btn-close-calendar');
+    const calendarMonthYear = document.getElementById('calendar-month-year');
+    const calendarGridDays = document.getElementById('calendar-grid-days');
+    const btnPrevMonth = document.getElementById('btn-prev-month');
+    const btnNextMonth = document.getElementById('btn-next-month');
+
+    let calendarDate = new Date(); // 日历当前锚定的月份
+
+    // 打开日历
+    dateWidgetBtn.addEventListener('click', () => {
+        calendarDate = new Date(); // 每次打开重置为今天所在的月
+        renderCalendar();
+        calendarModal.classList.add('active');
+        // 下几片花瓣增加气氛
+        startFlowerConfetti(15);
+    });
+
+    // 关闭日历
+    const closeCalendar = () => {
+        calendarModal.classList.remove('active');
+    };
+    
+    btnCloseCalendar.addEventListener('click', closeCalendar);
+    
+    // 点击弹窗卡片外部遮罩层关闭
+    calendarModal.addEventListener('click', (e) => {
+        if (e.target === calendarModal) {
+            closeCalendar();
+        }
+    });
+
+    // 渲染日历网格
+    const renderCalendar = () => {
+        calendarGridDays.innerHTML = '';
+        
+        const year = calendarDate.getFullYear();
+        const month = calendarDate.getMonth(); // 0-11
+        
+        // 设置页眉文本
+        calendarMonthYear.textContent = `${year}年 ${month + 1}月`;
+        
+        const today = new Date();
+        
+        // 本月第一天是星期几
+        const firstDayIndex = new Date(year, month, 1).getDay();
+        // 本月一共多少天
+        const totalDays = new Date(year, month + 1, 0).getDate();
+        // 上个月一共多少天
+        const prevTotalDays = new Date(year, month, 0).getDate();
+        
+        // 1. 上个月的尾巴补白
+        for (let i = firstDayIndex; i > 0; i--) {
+            const dayDiv = document.createElement('span');
+            dayDiv.className = 'calendar-day-item prev-next';
+            dayDiv.textContent = prevTotalDays - i + 1;
+            calendarGridDays.appendChild(dayDiv);
+        }
+        
+        // 2. 本月的日子渲染
+        for (let day = 1; day <= totalDays; day++) {
+            const dayDiv = document.createElement('span');
+            dayDiv.className = 'calendar-day-item';
+            dayDiv.textContent = day;
+            
+            // 是否是“今天”
+            if (
+                day === today.getDate() && 
+                month === today.getMonth() && 
+                year === today.getFullYear()
+            ) {
+                dayDiv.classList.add('today');
+                dayDiv.title = "今天是元气满满的一天 🌻";
+            }
+            
+            // 绑定日期点击效果
+            dayDiv.addEventListener('click', () => {
+                // 清除其他已选
+                const allDays = calendarGridDays.querySelectorAll('.calendar-day-item');
+                allDays.forEach(d => d.classList.remove('selected'));
+                
+                dayDiv.classList.add('selected');
+                
+                // 撒一点樱花花瓣并显示气泡
+                startFlowerConfetti(25);
+                
+                const prevMotivation = motivationText.textContent;
+                motivationText.textContent = `📅 选定啦！${year}年${month+1}月${day}日 是个充满魔法和潜能的特别日子哦！`;
+                setTimeout(() => {
+                    motivationText.textContent = prevMotivation;
+                }, 6000);
+            });
+            
+            calendarGridDays.appendChild(dayDiv);
+        }
+        
+        // 3. 下个月的前段补白 (凑满 6 行/42个网格，保证日历高度绝对一致整齐)
+        const currentGridCount = firstDayIndex + totalDays;
+        const remainingCells = 42 - currentGridCount;
+        for (let i = 1; i <= remainingCells; i++) {
+            const dayDiv = document.createElement('span');
+            dayDiv.className = 'calendar-day-item prev-next';
+            dayDiv.textContent = i;
+            calendarGridDays.appendChild(dayDiv);
+        }
+    };
+
+    // 月份翻页
+    btnPrevMonth.addEventListener('click', () => {
+        calendarDate.setMonth(calendarDate.getMonth() - 1);
+        renderCalendar();
+    });
+
+    btnNextMonth.addEventListener('click', () => {
+        calendarDate.setMonth(calendarDate.getMonth() + 1);
+        renderCalendar();
+    });
+
+
+    // ==========================================================================
     // 🚀 7. 全盘系统初始化渲染
     // ==========================================================================
     renderTasks();

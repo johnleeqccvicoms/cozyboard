@@ -25,7 +25,7 @@
                 <span class="header-subtitle">你的治愈系手账空间</span>
             </div>
             <div class="header-right">
-                <div class="date-widget">
+                <div class="date-widget" id="date-widget-btn" title="点击查看温馨月历 📅">
                     <span id="current-date">2026年05月21日</span>
                     <span id="current-day">星期四</span>
                 </div>
@@ -94,6 +94,28 @@
                         <div class="motivation-bubble">
                             <span class="arrow"></span>
                             <p id="motivation-text">小种子正在泥土里伸懒腰呢，快去完成一个任务唤醒它吧！🌱</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ⏱️ Cozy 专注倒计时小卡片 -->
+                <div class="timer-card">
+                    <div class="timer-header">
+                        <h3>⏱️ 专注沙漏 | 倒计时</h3>
+                        <span class="timer-vibe" id="timer-status">喝杯茶，准备开始 🍵</span>
+                    </div>
+                    <div class="timer-body">
+                        <div class="timer-display" id="timer-clock">25:00</div>
+                        
+                        <div class="timer-presets">
+                            <button class="btn-preset" data-time="300">🌸 伸懒腰 (5m)</button>
+                            <button class="btn-preset active" data-time="1500">📚 专注 (25m)</button>
+                            <button class="btn-preset" data-time="2700">💼 高效 (45m)</button>
+                        </div>
+                        
+                        <div class="timer-controls">
+                            <button id="btn-timer-start" class="btn-timer-control primary">开始专注 ✨</button>
+                            <button id="btn-timer-reset" class="btn-timer-control">重置</button>
                         </div>
                     </div>
                 </div>
@@ -208,6 +230,35 @@
             </section>
         </main>
         
+        <!-- 📅 弹窗式温馨月历 (Cozy Calendar Modal) -->
+        <div id="calendar-modal" class="modal-overlay">
+            <div class="calendar-card animate-pop">
+                <div class="calendar-card-header">
+                    <h3>📅 我的温馨月历</h3>
+                    <button id="btn-close-calendar" class="btn-close">&times;</button>
+                </div>
+                
+                <!-- 日历主体 -->
+                <div class="calendar-container">
+                    <div class="calendar-month-selector">
+                        <button id="btn-prev-month" class="btn-month-nav">&lt;</button>
+                        <span id="calendar-month-year">2026年 5月</span>
+                        <button id="btn-next-month" class="btn-month-nav">&gt;</button>
+                    </div>
+                    
+                    <div class="calendar-weekdays">
+                        <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+                    </div>
+                    
+                    <div class="calendar-days" id="calendar-grid-days">
+                        <!-- JS 动态注入日期 -->
+                    </div>
+                </div>
+                
+                <p class="calendar-footer">“今天也是独一无二的美好一天 🌻”</p>
+            </div>
+        </div>
+
         <!-- 🌻 底部版权与打气 -->
         <footer class="app-footer">
             <p>Made with 💖 by Antigravity | CozyBoard 给你每一天的温暖陪伴</p>
